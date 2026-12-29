@@ -32,7 +32,7 @@ export function criarEscolha({ dir, env, porta, agente, home = os.homedir() }) {
     /** O que o backend lê a cada mensagem: vazio enquanto o agente não puder responder. Só grava se mudou. */
     publicar(lista) {
       const p = JSON.stringify(marcados(lista).map((m, i) => ({
-        name: `${agente.id}-${m.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`.slice(0, 41).replace(/-$/, ''), type: 'openai', base_url: `http://127.0.0.1:${porta}/v1`, model: m.id,
+        name: `${agente.id}-${m.id.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`.replace(`${agente.id}-${agente.id}-`, `${agente.id}-`).slice(0, 41).replace(/-$/, ''), type: 'openai', base_url: `http://127.0.0.1:${porta}/v1`, model: m.id,
         rotulo: m.rotulo, description: `${agente.nome} com a conta ou a chave da própria pessoa`, key_env: 'MOTOR_KEY', reserva: false, priority: 200 + i, timeout_ms: 120000,
       })), null, 1);
       motor(); if (ler(PROVEDORES) !== p) gravar(PROVEDORES, p);

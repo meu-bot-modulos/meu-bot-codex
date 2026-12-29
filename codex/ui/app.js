@@ -29,6 +29,7 @@ function desenhar() {
   const url = e.login?.url; $('login').hidden = !url; $('entrar').hidden = !!url; if (url) { $('abrir').href = url; $('codigo').textContent = e.login.codigo; }
   const comConta = e.modo === 'conta' && e.conectado; $('entrar').textContent = comConta ? 'Entrar com outra conta' : 'Entrar com a minha conta'; $('entrar').className = comConta ? 'leve' : '';
   $('guardada').hidden = !e.chaveFinal || trocando; $('form-chave').hidden = !!e.chaveFinal && !trocando; $('final').textContent = e.chaveFinal ?? '';
+  $('aviso').hidden = !e.aviso; $('aviso').textContent = e.aviso ?? '';
   desenharModelos(espera);
   if (e.compartilhado) mostrarErro('Esta máquina é de um administrador, que cuida da conta do agente.');
   // Com o login aberto ou a instalação em andamento, a página acompanha: os dois terminam sozinhos.

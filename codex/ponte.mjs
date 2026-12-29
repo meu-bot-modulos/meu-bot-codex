@@ -32,13 +32,14 @@ export function criarPonte({ agente, escolha, dir, pasta = path.join(os.homedir(
 
   /** Uma chamada da CLI. Resolve { erro, semSessao }; o texto sai por `diz` conforme chega. */
   const chamar = ({ modelo, sessao, prompt, vivo, diz, aoAbrir, aoAgir }) => new Promise(ok => {
-    const { args, entrada = '', env, limpar } = agente.turno({ modelo, sessao, prompt, chave: escolha.modo() === 'chave' ? escolha.chave() : null, dir: pasta });
+    const { args, entrada = '', env, limpar, sessao: nova } = agente.turno({ modelo, sessao, prompt, chave: escolha.modo() === 'chave' ? escolha.chave() : null, dir: pasta });
     const c = abrir(agente.comando, args, { env, cwd: pasta }); let buf = '', err = '', falha = null, fim = false, comecou = false, quieto;
     const parar = m => { falha ??= m; encerrar(c); }, vigia = () => { clearTimeout(quieto); quieto = setTimeout(() => parar('ficou 30 minutos sem dar sinal'), SILENCIO_MS); };
     const total = setTimeout(() => parar('passou de 2 horas nesta mensagem'), TOTAL_MS), cancela = () => encerrar(c);
     vigia(); vivo.addEventListener('abort', cancela, { once: true }); c.stdin.end(entrada);
     const linha = l => {
       let r; try { r = agente.ler(JSON.parse(l)); } catch { return; }
+      if (!comecou && nova) aoAbrir(nova); // a CLI em que o id da sessão é escolhido por quem chama
       comecou = true; if (r.sessao) aoAbrir(r.sessao); if (r.agiu) aoAgir(); if (r.texto) diz(r.texto, r.bloco); if (r.fim) fim = true; if (r.erro) falha ??= r.erro;
     };
     c.stdout.setEncoding('utf8').on('data', d => { vigia(); buf += d; const ls = buf.split('\n'); buf = ls.pop(); ls.forEach(linha); });
@@ -50,15 +51,17 @@ export function criarPonte({ agente, escolha, dir, pasta = path.join(os.homedir(
 
   async function responder({ modelo, mensagens, conv, res, vivo }) {
     const envia = o => { if (!vivo.aborted) res.write(`data: ${JSON.stringify(o)}\n\n`); }, id = `chatcmpl-${crypto.randomUUID()}`;
-    let saiu = '', agiu = false; const texto = t => { saiu += t; envia({ id, object: 'chat.completion.chunk', model: modelo, choices: [{ index: 0, delta: { content: t }, finish_reason: null }] }); };
-    const diz = (t, bloco) => texto(bloco && saiu ? `\n\n${t}` : t);
+    let saiu = '', agiu = false, quebra = false; const texto = t => { saiu += t; envia({ id, object: 'chat.completion.chunk', model: modelo, choices: [{ index: 0, delta: { content: t }, finish_reason: null }] }); };
+    // Mensagem inteira, ou a que continua depois de um comando: parágrafo novo.
+    const diz = (t, bloco) => { const p = (bloco || quebra) && saiu; quebra = false; texto(p ? `\n\n${t}` : t); };
     const sistema = semApresentacao(mensagens.filter(m => m.role === 'system').map(m => m.content).join('\n\n')), ms = mensagens.filter(m => m.role === 'user' || m.role === 'assistant');
     if (ms.at(-1)?.role !== 'user') return envia({ error: { message: 'a conversa não termina numa mensagem da pessoa' } });
     fs.mkdirSync(pasta, { recursive: true });
     const donas = ms.filter(m => m.role === 'user'), marca = { ultima: resumo(donas.at(-1).content), anterior: donas.length > 1 ? resumo(donas.at(-2).content) : null, sistema: resumo(sistema) };
-    let antiga = conv ? lerJson(ARQ)?.[conv] : null, novas = antiga ? novidades(ms, antiga) : null, sessao = null, r;
+    let antiga = conv ? lerJson(ARQ)?.[conv] : null; if (antiga && agente.temSessao?.(antiga.id) === false) antiga = null;
+    let novas = antiga ? novidades(ms, antiga) : null, sessao = null, r;
     const roda = () => chamar({
-      modelo, vivo, diz, aoAgir: () => { agiu = true; }, aoAbrir: s => { sessao = s; if (conv) guardar(conv, { id: s, ...marca, respondida: false }); }, sessao: novas ? antiga.id : null,
+      modelo, vivo, diz, aoAgir: () => { agiu = quebra = true; }, aoAbrir: s => { sessao = s; if (conv) guardar(conv, { id: s, ...marca, respondida: false }); }, sessao: novas ? antiga.id : null,
       prompt: novas ? montarPrompt(novas, marca.sistema === antiga.sistema ? '' : sistema, true) : montarPrompt(ms, sistema, false),
     });
     r = await roda();

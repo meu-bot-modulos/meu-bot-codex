@@ -35,7 +35,7 @@ async function estado() {
     : porChave ? recusa ?? 'Conectado com a sua chave de API' : conectado ? 'Conectado com a sua conta' : 'Nenhuma conta conectada';
   return {
     modo, conectado, situacao, falta: c.falta, linhas: [['Versão', c.versao], ...(porChave ? [['Entrada', 'Chave de API']] : c.linhas)].filter(([, v]) => typeof v === 'string' && v !== ''),
-    chaveFinal: chave?.slice(-4) ?? null, login: login.estado(), instalacao: instalacao.estado(), compartilhado: escolha.compartilhado(), maxModelos: MAX_MODELOS,
+    chaveFinal: chave?.slice(-4) ?? null, login: login.estado(), instalacao: instalacao.estado(), aviso: c.aviso ?? null, compartilhado: escolha.compartilhado(), maxModelos: MAX_MODELOS,
     modelos: conectado ? lista.modelos.map(m => ({ ...m, marcado: marcados.has(m.id) })) : [],
   };
 }

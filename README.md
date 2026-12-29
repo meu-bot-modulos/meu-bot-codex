@@ -1,7 +1,7 @@
 # meu-bot-codex
 
 O módulo **Codex** do [meu-bot](https://agentesgrok.com): os modelos da OpenAI no chat, com a conta do ChatGPT ou a chave
-de API da própria pessoa. Grátis, sem licença. Precisa do backend 1.18.46 ou mais novo.
+de API da própria pessoa. Grátis, em qualquer plano. Precisa do backend 1.18.46 ou mais novo.
 
 ## Como incluir
 
@@ -37,3 +37,5 @@ instale o Codex se ela pedir, entre e marque até 8 modelos.
 `agente.mjs` tem tudo o que é do Codex. Os outros arquivos de `codex/` são iguais aos do `meu-bot-muse`, menos os textos.
 
 Testes: `npm test`, com um Codex de mentira.
+
+Licença: [MIT](LICENSE).

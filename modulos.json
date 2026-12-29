@@ -1,0 +1,38 @@
+{
+  "produto": "meu-bot-codex",
+  "modulos": [
+    {
+      "id": "codex",
+      "rotulo": "Codex",
+      "descricao": "Converse com o Codex, o agente da OpenAI, no chat do meu-bot, com a sua conta do ChatGPT ou a sua chave de API. Grátis.",
+      "versao": "0.1.0",
+      "pasta": "codex",
+      "instalar": "instalar.sh",
+      "desinstalar": "desinstalar.sh",
+      "testar": "testar.sh",
+      "categoria": "Agente",
+      "pagina": {
+        "rotulo": "Codex",
+        "porta": 8891,
+        "caminho": "/"
+      },
+      "guia": {
+        "paraQue": "Ter os modelos da OpenAI no menu de modelos do chat, com a sua conta ou a sua chave.",
+        "cuidados": [
+          "Com a chave de API, a OpenAI cobra por uso na sua conta.",
+          "O Codex grava só na pasta de trabalho do agente, e os comandos dele não usam a internet.",
+          "Navegador, Gmail e os MCPs do meu-bot continuam só no Claude."
+        ],
+        "texto": [
+          "Abra a página, instale o Codex se ela pedir e entre com a sua conta ou com uma chave.",
+          "Marque os modelos que quer no chat e escolha um deles no menu de modelos da conversa.",
+          "Desligar o módulo tira os modelos do chat e mantém o seu login."
+        ]
+      },
+      "requisitos": [
+        "Node 20 ou mais novo nesta máquina",
+        "Backend do meu-bot 1.18.46 ou mais novo"
+      ]
+    }
+  ]
+}

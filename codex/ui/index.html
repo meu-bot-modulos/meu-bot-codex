@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Codex</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="estilo.css"></head>
+<body><main>
+  <header><h1>Codex</h1></header>
+  <p class="nota">Use o agente da OpenAI no chat do meu-bot, com a sua conta ou a sua chave.</p>
+  <p id="erro" class="erro" role="alert" hidden></p>
+  <fieldset id="modos" class="modos" hidden><legend>Entrar com</legend>
+    <label><input type="radio" name="modo" value="conta">Minha conta<small>O seu plano do ChatGPT</small></label>
+    <label><input type="radio" name="modo" value="chave">Chave de API<small>Paga por uso à OpenAI</small></label>
+  </fieldset>
+  <div class="situacao"><p id="situacao" role="status">Conferindo…</p><button id="atualizar" type="button" class="leve">Atualizar</button></div>
+  <dl id="linhas" hidden></dl>
+
+  <section id="sem-agente" class="quadro" hidden>
+    <p>A instalação usa o pacote oficial da OpenAI, fica só na sua conta desta máquina e ocupa uns 400 MB.</p>
+    <button id="instalar" type="button">Instalar o Codex</button>
+  </section>
+
+  <section id="da-conta" class="quadro" hidden>
+    <button id="entrar" type="button">Entrar com a minha conta</button>
+    <div id="login" hidden>
+      <p>Abra a página do ChatGPT e digite este código:</p>
+      <p id="codigo" class="codigo"></p>
+      <a id="abrir" class="botao" target="_blank" rel="noreferrer">Abrir a página do ChatGPT</a>
+      <p class="nota">O código vale 15 minutos. Se o ChatGPT não aceitar, ative o login por código de dispositivo em Configurações › Segurança e tente de novo. Digite o código só nessa página e não o passe a ninguém.</p>
+      <button id="cancelar" type="button" class="leve">Cancelar</button>
+    </div>
+  </section>
+
+  <section id="da-chave" class="quadro" hidden>
+    <div id="guardada" hidden><p>Chave guardada, com final <strong id="final"></strong>.</p><div class="botoes"><button id="trocar" type="button" class="leve">Trocar</button><button id="apagar" type="button" class="leve erro">Apagar</button></div></div>
+    <form id="form-chave" novalidate><label class="campo" for="chave">Chave de API da OpenAI</label><div class="lado"><input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="sk-"><button type="submit">Salvar</button></div>
+      <p class="nota"><a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">Pegar uma chave</a>. Ela fica só nesta máquina, e cada uso é cobrado na sua conta da OpenAI.</p></form>
+  </section>
+
+  <fieldset id="modelos" class="modelos" hidden><legend>Modelos no chat</legend><p id="quantos" class="nota"></p><div id="lista"></div></fieldset>
+  <p id="poderes" class="nota" hidden>No chat, o Codex lê a máquina e grava só na pasta de trabalho do agente (agent-workspace), e os comandos dele não usam a internet.</p>
+</main><script type="module" src="app.js"></script></body></html>
